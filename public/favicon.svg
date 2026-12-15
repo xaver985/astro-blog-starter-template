@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-	<style>
-		rect { fill: #2f6250; }
-		text { fill: #fbfaf7; }
-		@media (prefers-color-scheme: dark) {
-			rect { fill: #8cc2a9; }
-			text { fill: #181715; }
-		}
-	</style>
-	<rect width="64" height="64" rx="14" />
-	<text x="32" y="46" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="600">L</text>
+  <title>Lewisw</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #8cc2a9 }
+      #letter { fill: #181715 }
+      #bookmark { fill: #285342 }
+    }
+  </style>
+  <rect width="64" height="64" rx="13" fill="#2f6250"/>
+  <path id="letter" fill="#fbfaf7" d="M11 12h23v4l-4 .6q-2 .3-2 3V47h8c6 0 8-2 11-11h5l-2 16H11v-4l4-.6q2-.3 2-3V19.6q0-2.7-2-3l-4-.6Z"/>
+  <path id="bookmark" fill="#e9c68d" d="M39 0h12v28l-6-5-6 5Z"/>
 </svg>
