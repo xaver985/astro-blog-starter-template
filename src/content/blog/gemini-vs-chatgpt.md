@@ -2,6 +2,7 @@
 title: "停用 Claude 之后：Gemini 和 ChatGPT 的取舍"
 description: "触发 Anthropic Portal KYC 停用 Claude 后，在 Google AI Pro 和 ChatGPT Plus 之间做取舍的记录。"
 pubDate: "Nov 20 2026"
+updatedDate: "Dec 16 2026"
 lang: "zh-CN"
 ---
 
@@ -27,6 +28,14 @@ lang: "zh-CN"
 
 维护博客这件事也能顺手接上。把 GitHub 接到 Gemini 之后，我在对话框里就能直接改仓库里的文章，这篇文章本身就是这么发上来的。虽然它不像 Claude Code 那样能帮我预览改动后的页面效果，但我平时本来就不太用得上写代码功能，用来写文章和做些小调整已经够用了。
 
-## 现在的打算
+## 11 月 20 日的打算
 
 ChatGPT Plus 前天已经到期，我应该不会续费了。代码能力对我来说用处不大，中文写作和日常定时任务 Gemini 又都能接住，接下来就先留着 Google AI Pro 单持。
+
+## 12 月 16 日补记
+
+上面那句「应该不会续费了」写完还不到一个月，我又用回了 ChatGPT Plus。
+
+GPT 6.3 Astra 给了我不少惊喜。单论智力，它就比上一代强了很多。我更没想到的是，连我之前最嫌弃的中文也进步了这么多。现在读它的回复，常有种「这回总算会说人话了」的感觉。审美这方面，我也觉得它比以前好了不少。
+
+现在 Plus 给我的用量是上一代的三倍，耐用多了。用到现在，我也不再惦记着换回 Claude 了。
