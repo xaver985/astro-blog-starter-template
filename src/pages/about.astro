@@ -1,17 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
 ---
 
 <Base title="About · Lewisw" description="A little about Lewis Wang and the interests behind this website.">
 	<article>
-		<header class="head">
-			<p class="label">About</p>
-			<h1 class="page-title">Lewis Wang</h1>
-		</header>
+		<PageIntro title="About" drawing="home">
+			Hi, I'm Lewis Wang. I usually go by <strong>lewisw</strong> online.
+		</PageIntro>
 
 		<div class="prose">
 			<p>
-				Hi, I'm Lewis Wang. I usually go by <strong>lewisw</strong> online.
 				I'm from China, and Lewis is the English name I use online and in international contexts.
 			</p>
 
@@ -55,7 +54,8 @@ import Base from '../layouts/Base.astro';
 		margin: 0 auto;
 	}
 
-	.head {
-		margin-bottom: 2.5rem;
+	.prose {
+		padding-top: 2rem;
+		border-top: 1px solid var(--rule);
 	}
 </style>

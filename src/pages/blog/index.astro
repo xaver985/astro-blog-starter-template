@@ -1,12 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PageIntro from '../../components/PageIntro.astro';
 import PostList from '../../components/PostList.astro';
 import { SITE_TITLE } from '../../consts';
 import { getPosts, type Post } from '../../lib/posts';
 
 const posts = await getPosts();
-
-// Group posts by year, newest year first.
 const years = new Map<number, Post[]>();
 for (const post of posts) {
 	const year = post.data.pubDate.getUTCFullYear();
@@ -15,33 +15,132 @@ for (const post of posts) {
 ---
 
 <Base title={`Writing · ${SITE_TITLE}`} description="Notes on domains, email, self-hosting and other things I've tried.">
-	<header class="head">
-		<h1 class="page-title">Writing</h1>
-		<p class="page-intro">Notes on things I've tried, problems I've solved and decisions I've made.</p>
-	</header>
+	<PageIntro title="Writing" drawing="journal">
+		Notes on things I've tried, problems I've solved and decisions I've made.
+	</PageIntro>
 
-	{
-		[...years].map(([year, list]) => (
-			<section class="year" aria-labelledby={`y${year}`}>
-				<h2 id={`y${year}`} class="label">{year}</h2>
-				<PostList posts={list} />
-			</section>
-		))
-	}
+	<div class="filters" hidden>
+		<div class="languages" role="group" aria-label="Filter by language">
+			<button type="button" data-lang="" aria-pressed="true">All</button>
+			<button type="button" data-lang="en" aria-pressed="false">English</button>
+			<button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
+		</div>
+		<label>
+			<Icon name="search" />
+			<input type="search" placeholder="Search posts" aria-label="Search post titles and descriptions" />
+		</label>
+	</div>
+	<div class="archive">
+		{
+			[...years].map(([year, list]) => (
+				<section class="year" aria-labelledby={`y${year}`}>
+					<h2 id={`y${year}`}>{year}</h2>
+					<PostList posts={list} />
+				</section>
+			))
+		}
+	</div>
+	<p class="results" role="status"></p>
 </Base>
 
+<script>
+	const filters = document.querySelector<HTMLElement>('.filters')!;
+	const search = filters.querySelector('input')!;
+	const languages = filters.querySelectorAll('button');
+	const years = document.querySelectorAll<HTMLElement>('.year');
+	const status = document.querySelector<HTMLElement>('.results')!;
+
+	function filterPosts() {
+		const query = search.value.trim().toLowerCase();
+		const lang = filters.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.dataset.lang || '';
+		let count = 0;
+		for (const year of years) {
+			const posts = year.querySelectorAll('li');
+			let matches = 0;
+			for (const post of posts) {
+				const entry = post.querySelector<HTMLElement>('.entry')!;
+				post.hidden = !entry.lang.startsWith(lang) || !entry.textContent.toLowerCase().includes(query);
+				if (!post.hidden) matches++;
+			}
+			year.hidden = matches === 0;
+			count += matches;
+		}
+		status.classList.toggle('sr-only', count > 0);
+		status.textContent = count ? `${count} ${count === 1 ? 'post' : 'posts'}` : 'No posts found. Try another search or language.';
+	}
+
+	languages.forEach(button => button.addEventListener('click', () => {
+		languages.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+		filterPosts();
+	}));
+	search.addEventListener('input', filterPosts);
+	filterPosts();
+	filters.hidden = false;
+</script>
+
 <style>
-	.head {
-		margin-bottom: 3rem;
+	.filters:not([hidden]),
+	.languages,
+	label {
+		display: flex;
+		align-items: center;
 	}
-
-	.year + .year {
-		margin-top: 3rem;
+	.filters {
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 0.8rem;
+		font-size: 0.94rem;
 	}
-
-	.year .label {
-		padding-bottom: 0.6rem;
-		margin-bottom: 0;
-		border-bottom: 1px solid var(--rule);
+	.languages { gap: 1.6rem; }
+	button,
+	input {
+		padding: 0.6rem 0;
+		color: var(--text);
+		background: transparent;
+		border: 0;
+		font: inherit;
+	}
+	button { cursor: pointer; }
+	button:hover, button[aria-pressed="true"] { color: var(--accent); }
+	button[aria-pressed="true"] {
+		text-decoration: underline;
+		text-underline-offset: 0.5em;
+	}
+	label {
+		gap: 0.55rem;
+		color: var(--muted);
+	}
+	input {
+		min-width: 0;
+		width: 13rem;
+	}
+	input::placeholder { color: var(--muted); }
+	label:focus-within { color: var(--accent); }
+	.year:not([hidden]) {
+		display: grid;
+		grid-template-columns: 7.5rem minmax(0, 1fr);
+		border-top: 1px solid var(--border);
+	}
+	h2 {
+		margin-top: 1.65rem;
+		font-size: 1.45rem;
+		line-height: 1.45;
+		color: var(--muted);
+		font-weight: 450;
+	}
+	.year + .year { margin-top: 2rem; }
+	.results:not(.sr-only) {
+		border-top: 1px solid var(--rule);
+		padding-top: 2rem;
+		font-family: var(--font-serif);
+		color: var(--secondary);
+	}
+	@media (max-width: 760px) {
+		.year:not([hidden]) { display: block; }
+		h2 { margin-top: 1rem; font-size: 1.25rem; }
+		.languages { gap: 1rem; }
+		label { gap: 0.35rem; }
+		input { width: 7.2rem; }
+		.filters { font-size: 0.875rem; gap: 0.5rem; flex-wrap: wrap; }
 	}
 </style>

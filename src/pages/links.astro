@@ -1,46 +1,28 @@
 ---
-// src/pages/links.astro
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PageIntro from '../components/PageIntro.astro';
 import { SITE_TITLE } from '../consts';
 
 const links = [
-	{
-		name: 'Kiyoi',
-		url: 'https://blog.kiyoi.xyz/',
-		desc: 'Kiyoi blog',
-	},
-	{
-		name: 'Paji',
-		url: 'https://blog.paji.uk/',
-		avatar: 'https://blog.paji.uk/images/avatar.png',
-		desc: 'Paji blog',
-	},
+	{ name: 'Kiyoi', url: 'https://blog.kiyoi.xyz/' },
+	{ name: 'Paji', url: 'https://blog.paji.uk/' },
 ];
 ---
 
-<Base title={`Links · ${SITE_TITLE}`} description="My friends">
-	<header class="head">
-		<h1 class="page-title">Links</h1>
-		<p class="page-intro">Contact me if you want your site listed here</p>
-	</header>
+<Base title={`Links · ${SITE_TITLE}`} description="A few friends and their blogs.">
+	<PageIntro title="Links" drawing="swallows">
+		A few friends and their blogs. <a href="mailto:hello@lewisw.net">Write to me</a> if you'd like to be listed here.
+	</PageIntro>
 
-	<ul class="links">
+	<ul class="links" role="list">
 		{
 			links.map((link) => (
 				<li>
-					<a href={link.url} target="_blank" rel="noopener">
-						{link.avatar ? (
-							<img src={link.avatar} alt="" width="44" height="44" loading="lazy" />
-						) : (
-							<span class="avatar" aria-hidden="true">
-								{link.name.charAt(0)}
-							</span>
-						)}
-						<span class="info">
-							<span class="name">{link.name}</span>
-							<span class="desc">{link.desc}</span>
-						</span>
+					<a href={link.url} target="_blank" rel="noopener noreferrer">
+						<span class="name">{link.name}</span>
 						<span class="host">{new URL(link.url).hostname}</span>
+						<Icon name="external" />
 					</a>
 				</li>
 			))
@@ -49,77 +31,37 @@ const links = [
 </Base>
 
 <style>
-	.head {
-		margin-bottom: 2.5rem;
-	}
-
 	.links {
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		border-top: 1px solid var(--rule);
+		border-top: 1px solid var(--border);
 	}
 
 	li {
 		border-bottom: 1px solid var(--rule);
 	}
 
-	a {
+	.links a {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
-		padding: 1rem 0.25rem;
-		color: inherit;
+		gap: 1.25rem;
+		padding-block: 1.5rem;
+		color: var(--muted);
 		text-decoration: none;
 	}
 
-	img,
-	.avatar {
-		flex-shrink: 0;
-		width: 44px;
-		height: 44px;
-		border-radius: 50%;
-		background: var(--surface);
-		object-fit: cover;
-	}
-
-	.avatar {
-		display: grid;
-		place-items: center;
-		background: var(--surface);
-		color: var(--accent);
-		font-family: var(--font-serif);
-		font-size: 1.15rem;
-		font-weight: 600;
-	}
-
-	.info {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		min-width: 0;
-	}
-
 	.name {
+		margin-right: auto;
+		font: 530 1.5rem/1.4 var(--font-serif);
+		letter-spacing: -0.025em;
 		color: var(--heading);
-		font-family: var(--font-serif);
-		font-size: 1.12rem;
-		font-weight: 600;
 	}
 
-	.desc,
-	.host {
-		color: var(--muted);
-		font-size: 0.9rem;
-	}
+	.host { font-size: 0.96rem; }
 
-	a:hover .name {
+	.links a:hover,
+	.links a:hover .name {
 		color: var(--accent);
-	}
-
-	@media (max-width: 480px) {
-		.host {
-			display: none;
-		}
 	}
 </style>

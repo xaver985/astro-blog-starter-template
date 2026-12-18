@@ -5,20 +5,22 @@ import { getPosts, readingTime, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
 	const posts = await getPosts();
+	const neighbour = (post?: Post) =>
+		post && { id: post.id, title: post.data.title, lang: post.data.lang };
 	return posts.map((post, i) => ({
 		params: { slug: post.id },
 		props: {
 			post,
-			newer: posts[i - 1] && { id: posts[i - 1].id, title: posts[i - 1].data.title },
-			older: posts[i + 1] && { id: posts[i + 1].id, title: posts[i + 1].data.title },
+			newer: neighbour(posts[i - 1]),
+			older: neighbour(posts[i + 1]),
 		},
 	}));
 }
 
 type Props = {
 	post: Post;
-	newer?: { id: string; title: string };
-	older?: { id: string; title: string };
+	newer?: { id: string; title: string; lang: string };
+	older?: { id: string; title: string; lang: string };
 };
 
 const { post, newer, older } = Astro.props;

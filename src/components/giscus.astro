@@ -1,23 +1,48 @@
----
-// src/components/Giscus.astro
-// 无需 frontmatter，纯客户端脚本
----
+<div class="giscus"></div>
 
-<div id="giscus-container"></div>
+<script>
+	function commentsTheme() {
+		return document.documentElement.dataset.theme === 'dark' ? 'dark_dimmed' : 'light';
+	}
 
-<script src="https://giscus.app/client.js"
-        data-repo="xaver985/astro-blog-starter-template"
-        data-repo-id="R_kgDOTY6DdA"
-        data-category="Announcements"
-        data-category-id="DIC_kwDOTY6DdM4DBnlM"
-        data-mapping="pathname"
-        data-strict="0"
-        data-reactions-enabled="1"
-        data-emit-metadata="0"
-        data-input-position="bottom"
-        data-theme="preferred_color_scheme"
-        data-lang="zh-CN"
-	crossorigin="anonymous"
-	data-loading="lazy"
-        async>
+	const client = document.createElement('script');
+	client.src = 'https://giscus.app/client.js';
+	client.async = true;
+	client.crossOrigin = 'anonymous';
+	Object.assign(client.dataset, {
+		repo: 'xaver985/astro-blog-starter-template',
+		repoId: 'R_kgDOTY6DdA',
+		category: 'Announcements',
+		categoryId: 'DIC_kwDOTY6DdM4DBnlM',
+		mapping: 'pathname',
+		strict: '0',
+		reactionsEnabled: '1',
+		emitMetadata: '0',
+		inputPosition: 'bottom',
+		theme: commentsTheme(),
+		lang: 'zh-CN',
+		loading: 'lazy',
+	});
+	document.body.append(client);
+
+	// A lazy iframe may still be loading when the reader switches themes.
+	function syncComments() {
+		const frame = document.querySelector<HTMLIFrameElement>('.giscus-frame');
+		client.dataset.theme = commentsTheme();
+		frame?.contentWindow?.postMessage(
+			{ giscus: { setConfig: { theme: client.dataset.theme } } },
+			'https://giscus.app'
+		);
+	}
+
+	window.addEventListener('themechange', syncComments);
+	document.querySelector('.giscus')!.addEventListener('load', syncComments, true);
 </script>
+
+<style>
+	.giscus :global(iframe) {
+		display: block;
+		max-width: 100%;
+		border: none;
+	}
+</style>

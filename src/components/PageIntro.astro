@@ -1,0 +1,54 @@
+---
+interface Props {
+	title: string;
+	drawing: 'journal' | 'swallows' | 'home';
+}
+
+const { title, drawing } = Astro.props;
+---
+
+<header class="intro">
+	<div>
+		<h1 class="page-title">{title}</h1>
+		<p class="page-intro"><slot /></p>
+	</div>
+	<img class="ink" src={`/ink/${drawing}.webp`} alt="" width="156" height="156" />
+</header>
+
+<style>
+	.intro {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+		margin: 3.5rem auto 3rem;
+	}
+
+	.page-intro {
+		max-width: 30rem;
+		text-wrap: pretty;
+	}
+
+	img {
+		width: clamp(7rem, 15vw, 9.75rem);
+		flex: none;
+		margin-right: 3%;
+	}
+
+	@media (max-width: 640px) {
+		.intro {
+			margin-block: 2.5rem 2rem;
+			position: relative;
+			display: block;
+		}
+
+		h1 { margin-right: 4.5rem; }
+		img {
+			position: absolute;
+			right: 0;
+			top: -1.25rem;
+			width: 4.5rem;
+			margin: 0;
+		}
+	}
+</style>

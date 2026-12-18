@@ -4,19 +4,22 @@
   system fonts, so nothing is loaded from third-party font CDNs.
 */
 
-@import '@fontsource-variable/source-serif-4/wght.css';
-@import '@fontsource-variable/source-serif-4/wght-italic.css';
+@import '@fontsource-variable/source-serif-4/standard.css';
+@import '@fontsource-variable/source-serif-4/standard-italic.css';
 
 :root {
-	--bg: #fbfaf7;
-	--surface: #f3f1ec;
-	--text: #2a2824;
-	--heading: #161512;
-	--muted: #75706a;
-	--rule: #e4e0d8;
-	--accent: #2f6250;
-	--accent-hover: #1f4538;
-	--selection: #dbe8e1;
+	--bg: #faf9f5;
+	--surface: #f0eee7;
+	--heading: #24231f;
+	--text: #393833;
+	--secondary: #54534e;
+	--muted: #736f67;
+	--rule: #e3e0d7;
+	--border: #cbc7bc;
+	--accent: #a3442d;
+	--accent-hover: #812d1c;
+	--sun: #bb4d32;
+	--selection: #f3ddcf;
 
 	--font-serif:
 		'Source Serif 4 Variable', 'Iowan Old Style', Charter, Georgia, 'Songti SC',
@@ -26,24 +29,36 @@
 		'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
 	--font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
-	--measure: 40rem;
-	--wide: 46rem;
-
-	color-scheme: light dark;
+	--measure: 43rem;
+	--wide: 61rem;
+	--gutter: clamp(1.25rem, 6vw, 4.5rem);
+	color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-	:root {
-		--bg: #181715;
-		--surface: #22211e;
-		--text: #d9d5cd;
-		--heading: #f1ede6;
-		--muted: #9b958c;
-		--rule: #34322e;
-		--accent: #8cc2a9;
-		--accent-hover: #b1d8c5;
-		--selection: #2f4a3f;
-	}
+:root[data-theme="dark"] {
+	--bg: #1c1d1c;
+	--surface: #292a28;
+	--heading: #f4f0e6;
+	--text: #dedbd2;
+	--secondary: #c3c0b9;
+	--muted: #aba79f;
+	--rule: #373936;
+	--border: #51534f;
+	--accent: #f1997f;
+	--accent-hover: #ffb99d;
+	--selection: #643a2e;
+	color-scheme: dark;
+}
+
+.ink {
+	filter: contrast(1.035);
+	mix-blend-mode: multiply;
+}
+
+:root[data-theme="dark"] .ink {
+	filter: contrast(1.035) invert(1) hue-rotate(180deg);
+	mix-blend-mode: screen;
+	opacity: 0.88;
 }
 
 *,
@@ -76,12 +91,20 @@ body {
 	background: var(--selection);
 }
 
+.wrap {
+	width: min(var(--wide), 100% - 2 * var(--gutter));
+	margin-inline: auto;
+}
+
 main {
 	flex: 1;
-	width: 100%;
-	max-width: calc(var(--wide) + 2.5rem);
-	margin: 0 auto;
-	padding: 4rem 1.25rem 5rem;
+	min-width: 0;
+	padding-bottom: 5.25rem;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 0.25rem;
 }
 
 h1,
@@ -93,7 +116,8 @@ h6 {
 	margin: 0;
 	color: var(--heading);
 	font-family: var(--font-serif);
-	font-weight: 600;
+	font-weight: 560;
+	letter-spacing: -0.018em;
 	line-height: 1.25;
 }
 
@@ -136,15 +160,15 @@ pre {
 }
 
 .page-title {
-	font-size: 2.6rem;
+	font-size: clamp(2.45rem, 5vw, 3.5rem);
 	line-height: 1.15;
-	letter-spacing: -0.01em;
+	letter-spacing: -0.04em;
 }
 
 .page-intro {
 	margin: 1rem 0 0;
 	max-width: var(--measure);
-	color: var(--muted);
+	color: var(--secondary);
 	font-family: var(--font-serif);
 	font-size: 1.2rem;
 	line-height: 1.6;
@@ -153,13 +177,15 @@ pre {
 /* Long-form text: posts and the About page. */
 .prose {
 	font-family: var(--font-serif);
-	font-size: 1.15rem;
+	font-size: 1.18rem;
 	line-height: 1.8;
-	font-feature-settings: 'kern', 'liga', 'onum';
+	overflow-wrap: anywhere;
 }
 
+.prose > :first-child { margin-top: 0; }
+
 .prose > * + * {
-	margin-top: 1.4em;
+	margin-top: 1.2em;
 }
 
 .prose p,
@@ -173,8 +199,15 @@ pre {
 }
 
 .prose h2 {
-	margin-top: 2.4em;
-	font-size: 1.55rem;
+	margin-top: 1.95em;
+	font-size: 1.72rem;
+	text-wrap: balance;
+}
+
+.prose h2:lang(zh) {
+	font-size: 1.45rem;
+	letter-spacing: 0;
+	line-height: 1.55;
 }
 
 .prose h3 {
@@ -247,12 +280,9 @@ pre {
 	overflow-x: auto;
 }
 
-/* Shiki sets inline colours; follow the site palette in dark mode. */
-@media (prefers-color-scheme: dark) {
-	.prose pre.astro-code,
-	.prose pre.astro-code span {
-		color: var(--shiki-dark, var(--text)) !important;
-	}
+:root[data-theme="dark"] .prose pre.astro-code,
+:root[data-theme="dark"] .prose pre.astro-code span {
+	color: var(--shiki-dark, var(--text)) !important;
 }
 
 .prose pre code {
@@ -275,6 +305,8 @@ pre {
 }
 
 .prose table {
+	display: block;
+	overflow-x: auto;
 	width: 100%;
 	border-collapse: collapse;
 	font-family: var(--font-sans);
@@ -284,12 +316,14 @@ pre {
 .prose th,
 .prose td {
 	padding: 0.55em 0.75em;
+	overflow-wrap: normal;
 	border-bottom: 1px solid var(--rule);
 	text-align: left;
 	vertical-align: top;
 }
 
 .prose th {
+	width: 33.33%;
 	color: var(--heading);
 	font-weight: 600;
 }
@@ -299,11 +333,10 @@ pre {
 	margin: 3rem auto;
 }
 
-/* Chinese text reads better a little smaller and without old-style figures. */
+/* Allow a little more leading for CJK text. */
 .prose:lang(zh) {
 	font-size: 1.08rem;
 	line-height: 1.9;
-	font-feature-settings: normal;
 }
 
 /* CJK fonts have no true italics, so keep quotes upright. */
@@ -330,7 +363,6 @@ pre {
 	}
 
 	main {
-		padding-top: 2.5rem;
 		padding-bottom: 3.5rem;
 	}
 
