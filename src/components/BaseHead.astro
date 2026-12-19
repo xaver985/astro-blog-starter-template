@@ -20,24 +20,89 @@ const imageURL = image ? new URL(image, Astro.site) : undefined;
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#faf9f5" />
+<!-- Keep the canvas and browser toolbar in sync before the main stylesheet arrives. -->
+<style is:inline>
+	:root { --bg: #faf9f5; background-color: var(--bg); color-scheme: only light; }
+	:root[data-theme="dark"] { --bg: #1c1d1c; color-scheme: dark; }
+</style>
+<script is:inline>
+	(() => {
+		const root = document.documentElement;
+		const toolbar = document.querySelector('meta[name="theme-color"]');
+		const system = window.matchMedia?.('(prefers-color-scheme: dark)');
+		let mode = 'system';
+		let memoryOnly = false;
+		let picker;
+
+		function apply() {
+			// The picker shows the preference. CSS and Giscus use its resolved color.
+			const theme = mode === 'system' ? (system?.matches ? 'dark' : 'light') : mode;
+			const changed = root.dataset.theme !== theme;
+			root.dataset.themeMode = mode;
+			root.dataset.theme = theme;
+			if (picker) {
+				picker.value = mode;
+				picker.title = 'Theme · ' + picker.selectedOptions[0].text;
+			}
+			if (changed) {
+				toolbar.content = getComputedStyle(root).getPropertyValue('--bg').trim();
+				window.dispatchEvent(new Event('themechange'));
+			}
+		}
+
+		function restore() {
+			if (!memoryOnly) {
+				try {
+					const saved = localStorage.getItem('theme');
+					mode = saved === 'light' || saved === 'dark' ? saved : 'system';
+				} catch {
+					// Storage can be disabled. Keep this page's choice.
+				}
+			}
+			apply();
+		}
+
+		restore();
+		document.addEventListener('DOMContentLoaded', () => {
+			picker = document.getElementById('theme-mode');
+			if (!picker) return;
+			apply();
+			picker.disabled = false;
+			picker.addEventListener('change', () => {
+				mode = picker.value;
+				try {
+					if (mode === 'system') localStorage.removeItem('theme');
+					else localStorage.setItem('theme', mode);
+					memoryOnly = false;
+				} catch {
+					memoryOnly = true;
+				}
+				apply();
+			});
+		});
+
+		function followSystem() {
+			if (mode === 'system') apply();
+		}
+		if (system?.addEventListener) system.addEventListener('change', followSystem);
+		else system?.addListener?.(followSystem);
+
+		window.addEventListener('storage', (event) => {
+			if (event.key === 'theme' || event.key === null) restore();
+		});
+		window.addEventListener('pageshow', (event) => {
+			if (event.persisted) restore();
+		});
+		document.addEventListener('visibilitychange', () => {
+			if (!document.hidden) restore();
+		});
+	})();
+</script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={new URL('rss.xml', Astro.site)} />
 <link rel="sitemap" href="/sitemap-index.xml" />
-<meta name="theme-color" content="#faf9f5" />
-<script is:inline>
-	// Set the theme before the first paint, including on full-page navigation.
-	{
-		const root = document.documentElement;
-		root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-		try {
-			const theme = localStorage.getItem('theme');
-			if (theme === 'light' || theme === 'dark') {
-				root.dataset.theme = theme;
-				root.dataset.manual = '';
-			}
-		} catch {}
-	}
-</script>
 <meta name="generator" content={Astro.generator} />
 
 <!-- Canonical URL -->
