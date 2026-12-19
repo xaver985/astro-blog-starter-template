@@ -36,5 +36,13 @@
 		"dev": "astro dev",
 		"preview": "astro build && wrangler dev"
 	},
-	"type": "module"
+	"type": "module",
+	"overrides": {
+		"svgo@4": {
+			"css-what": "^8.1.0"
+		},
+		"css-select@6": {
+			"css-what": "^8.1.0"
+		}
+	}
 }
